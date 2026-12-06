@@ -8,7 +8,7 @@ Ceramic Shop
 
 Ceramic shop is a direct-to-consumer online store for an artisanal ceramics business. It allows customers to browse a catalog of handmade ceramic products, create an account, manage a shopping cart, and complete purchases through Stripe.
 
-While the application is fully functional as a store, the primary purpose of this project is to serve as a QA and Test Automation Showcase for my portfolio. To demostrate my approach as a tester to requirements analysis, test design, and automated test coverage on a production-style codebase.
+The project is part of my full stack portfolio as **Barro Studio**. It shows how I build a production-style Django application end to end, from requirements and design to automated test coverage.
 
 ## Goals of the Application
 
