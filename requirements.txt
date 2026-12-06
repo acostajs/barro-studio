@@ -70,7 +70,7 @@ greenlet==3.5.3
     # via
     #   gevent
     #   playwright
-gunicorn==23.0.0
+gunicorn==27.0.1
     # via project (pyproject.toml)
 h11==0.16.0
     # via wsproto
