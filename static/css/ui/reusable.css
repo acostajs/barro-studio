@@ -383,3 +383,11 @@ a {
   margin-left: var(--spacing-xs);
   /* 8px */
 }
+/* Honeypot field: hidden from people and screen readers, still in the form for bots */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

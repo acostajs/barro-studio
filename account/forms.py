@@ -2,12 +2,12 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
-from main.mixins import StyledFormMixin
+from main.mixins import HoneypotFormMixin, StyledFormMixin
 
 User = get_user_model()
 
 
-class RegistrationForm(StyledFormMixin, UserCreationForm):
+class RegistrationForm(HoneypotFormMixin, StyledFormMixin, UserCreationForm):
     class Meta:
         model = User
         fields = [
@@ -44,6 +44,6 @@ class ShippingForm(StyledFormMixin, forms.ModelForm):
         ]
 
 
-class LoginForm(StyledFormMixin, forms.Form):
+class LoginForm(HoneypotFormMixin, StyledFormMixin, forms.Form):
     username = forms.CharField(label=_("username"))
     password = forms.CharField(label=_("password"), widget=forms.PasswordInput)

@@ -12,7 +12,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 AUTH_USER_MODEL = "account.Account"
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
 DEFAULT_FROM_EMAIL = "Laura Melissa Ceramics <info@lauramelissa.com>"
 LOGIN_URL = "account:login"
 
@@ -115,6 +115,16 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "mediafiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Products JSON API: bearer token from the environment. Empty means the API rejects every request.
+PRODUCTS_API_TOKEN = os.environ.get("PRODUCTS_API_TOKEN", "")
+
+# Rate limiting for login, registration and contact (see main/security.py)
+RATELIMIT_ENABLED = os.getenv("RATELIMIT_ENABLED", "True") == "True"
+# Set to True only when the app runs behind a reverse proxy that sets X-Forwarded-For.
+RATELIMIT_TRUST_PROXY = os.getenv("RATELIMIT_TRUST_PROXY", "False") == "True"
+# Number of reverse proxies in front of the app that append to X-Forwarded-For.
+RATELIMIT_PROXY_COUNT = int(os.getenv("RATELIMIT_PROXY_COUNT", "1"))
 
 # Base security (overridden in prod)
 SECRET_KEY = os.environ.get(

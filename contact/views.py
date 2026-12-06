@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
+from main.security import is_rate_limited, rate_limited_response
 
 
 def contact(request: HttpRequest) -> HttpResponse:
@@ -16,6 +17,11 @@ def contact(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 def contact_submit(request: HttpRequest) -> HttpResponse:
+    if is_rate_limited(request, "contact", limit=3, period=600):
+        return rate_limited_response(
+            request, "contact/contact_form.html", ContactForm()
+        )
+
     form = ContactForm(request.POST)
     if not form.is_valid():
         return render(request, "contact/contact_form.html", {"form": form})
