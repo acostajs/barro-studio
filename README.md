@@ -212,7 +212,8 @@ The project uses **Lefthook** to help keep the codebase clean.
 
 Before every commit:
 
-* Runs Ruff formatting and linting
+* Runs Ruff formatting and linting, and djLint on templates
+* Scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) (skipped with a notice if gitleaks is not installed)
 
 Before every push:
 
@@ -221,5 +222,17 @@ Before every push:
 Install the Git hooks with:
 
 ```bash
-uv run lefthook install
+uvx lefthook install
 ```
+
+---
+
+# Continuous Integration
+
+GitHub Actions runs on every pull request and on pushes to `main`, in three jobs:
+
+* **Lint**: Ruff format and lint, djLint
+* **Tests**: missing-migration check, unit, integration, API and Playwright e2e tests with coverage, then smoke tests
+* **Security**: gitleaks over the full git history, bandit (medium and high severity), `manage.py check --deploy` and pip-audit on production dependencies
+
+Dependabot opens weekly grouped updates for Python packages and GitHub Actions.
