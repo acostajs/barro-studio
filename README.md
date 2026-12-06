@@ -1,25 +1,32 @@
-# Ceramic shop Django E-Commerce | QA & Test Automation Showcase [![Coverage Status](https://coveralls.io/repos/github/acostajs/ceramic-shop-qa-showcase/badge.svg)](https://coveralls.io/github/acostajs/ceramic-shop-qa-showcase)
+# Barro Studio [![Coverage Status](https://coveralls.io/repos/github/acostajs/barro-studio/badge.svg)](https://coveralls.io/github/acostajs/barro-studio)
 
-A Django e-commerce application built for an artisanal ceramics store. 
+A full stack **Django** online store for a handmade ceramics studio. *Barro* is Spanish for clay.
 
-Although this project is a complete online store with customer accounts, shopping cart, and Stripe payments, its main purpose is to showcase my **Software QA and Test Automation** skills. The project demonstrates how I build, test, and maintain production-style Python applications using modern QA practices.
+Customers can browse the catalog, create an account, manage a cart and pay with **Stripe Checkout**. Store owners manage products and orders from the Django admin. The app is server-rendered with Django templates and backed by PostgreSQL in production.
+
+Every feature ships with tests: unit, integration, API, end-to-end with Playwright, smoke and Locust load tests, all running in CI.
+
+🌐 Project page: [acostajs.github.io/pages/barro-studio.html](https://acostajs.github.io/pages/barro-studio.html)
 
 ---
 
-# Why This Project?
+# Features
 
-This project highlights my experience with:
+* Product catalog organized in collections, with product detail pages
+* Customer registration, login and profile with order history
+* Session-based shopping cart
+* Stripe Checkout payments, with webhooks to confirm orders
+* Contact form
+* English, French and Spanish translations
+* Django admin for products and orders
 
-* Building automated test suites with **pytest**
-* Writing **unit, integration, API, smoke, performance, and end-to-end tests**
-* Using the **Page Object Model (POM)** for maintainable UI automation
-* Running automated tests in **GitHub Actions**
-* Enforcing code quality with **Ruff** and **Git hooks**
-* Working with modern Python development tools and best practices
+---
 
-For more information about the testing strategy, see:
+# Roadmap
 
-**➡️ [tests/docs/README.md](tests/docs/README.md)**
+* Add **HTMX** for cart and catalog interactions without full page reloads
+* Rename the app inside the code from "Ceramic shop" to **Barro Studio**
+* Deploy a live demo
 
 ---
 
@@ -58,7 +65,7 @@ For more information about the testing strategy, see:
 
 # Project Structure
 
-The application is organized into feature folders and a dedicated testing folder.
+The application is organized into Django apps by feature, with a dedicated testing folder.
 
 ```
 tests/
@@ -101,8 +108,8 @@ The **tests/** folder contains different types of automated tests:
 ## Install
 
 ```bash
-git clone github.com/acostajs/ceramic-shop-qa-showcase.git
-cd project-name
+git clone https://github.com/acostajs/barro-studio.git
+cd barro-studio
 
 uv venv
 source .venv/bin/activate
@@ -148,6 +155,8 @@ uv run ruff check
 ---
 
 # Running Tests
+
+The test strategy is documented in [tests/docs/README.md](tests/docs/README.md).
 
 Run the complete test suite:
 
