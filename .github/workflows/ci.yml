@@ -1,42 +1,68 @@
 name: continuous-integration
 
-on: [push]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  continuous-integration:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
       - uses: astral-sh/setup-uv@v5
         with:
           python-version-file: "pyproject.toml"
+          enable-cache: true
 
-      - name: Check Formatting
+      - name: Check Python formatting
         run: uv run ruff format --check
 
-      - name: Lint Code
+      - name: Lint Python
         run: uv run ruff check
 
-      # --- PLAYWRIGHT BROWSER HANDLING ---
-      - name: Cache Playwright Browsers
+      - name: Lint templates
+        run: uv run djlint . --check
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version-file: "pyproject.toml"
+          enable-cache: true
+
+      - name: Cache Playwright browsers
         id: cache-playwright
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('uv.lock') }}
 
-      - name: Install Playwright Browsers & Deps (on Cache Miss)
+      - name: Install Chromium and system deps (cache miss)
         if: steps.cache-playwright.outputs.cache-hit != 'true'
-        run: uv run playwright install --with-deps
+        run: uv run playwright install --with-deps chromium
 
-      - name: Install Playwright System Deps Only (on Cache Hit)
+      - name: Install system deps only (cache hit)
         if: steps.cache-playwright.outputs.cache-hit == 'true'
-        run: uv run playwright install-deps
-      # -----------------------------------
+        run: uv run playwright install-deps chromium
 
-      - name: Run Tests
+      - name: Check for missing migrations
+        run: uv run manage.py makemigrations --check --dry-run
+
+      - name: Unit, integration, API and e2e tests
         run: uv run task coverage-ci
         env:
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
@@ -44,7 +70,51 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           DJANGO_DEBUG: "False"
 
-      - name: Upload Coverage to Coveralls
+      - name: Smoke tests
+        run: uv run pytest tests/smoke --no-cov
+
+      - name: Upload coverage to Coveralls
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         uses: coverallsapp/github-action@v2
         with:
           file: ./coverage.xml
+
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.28.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version-file: "pyproject.toml"
+          enable-cache: true
+
+      - name: Scan git history for secrets (gitleaks)
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner -v
+
+      - name: Static security analysis (bandit, medium and high)
+        run: uvx bandit -r account cart contact shop main -x "*/migrations/*" -ll
+
+      - name: Django deployment checks
+        run: uv run manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: main.settings.production
+          DJANGO_SECRET_KEY: ci-only-not-a-real-key-0123456789-abcdefghijklmnopqrstuvwxyz
+          CLOUDINARY_CLOUD_NAME: ci
+          CLOUDINARY_API_KEY: ci
+          CLOUDINARY_SECRET_KEY: ci
+
+      - name: Audit production dependencies (pip-audit)
+        # Reports only until the dependency upgrades in PR 3 land; then this becomes blocking.
+        continue-on-error: true
+        run: |
+          uv export --no-dev --quiet -o prod-requirements.txt
+          uvx pip-audit -r prod-requirements.txt --disable-pip
