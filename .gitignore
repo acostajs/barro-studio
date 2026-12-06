@@ -39,3 +39,6 @@ __pycache__
 .docs
 .agents
 
+
+# Claude Code local settings
+.claude/settings.local.json

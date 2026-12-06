@@ -97,6 +97,16 @@ The **tests/** folder contains different types of automated tests:
 
 ---
 
+# AI-Assisted Development
+
+The repository is set up for AI coding agents with clear rules and guardrails:
+
+* [`CLAUDE.md`](CLAUDE.md): stack, commands, coding rules and definition of done ([`AGENTS.md`](AGENTS.md) points other tools to it)
+* [`.claude/agents/`](.claude/agents): subagents for code review, test writing and Django development
+* [`.claude/settings.json`](.claude/settings.json): permissions plus hooks that format edited files, block commits that fail Ruff, and block pushes to `main`, force pushes and reading `.env`
+
+---
+
 # Getting Started
 
 ## Requirements
