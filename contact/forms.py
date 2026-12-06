@@ -1,9 +1,9 @@
 from django import forms
 from .models import ContactMessage
-from main.mixins import StyledFormMixin
+from main.mixins import HoneypotFormMixin, StyledFormMixin
 
 
-class ContactForm(StyledFormMixin, forms.ModelForm):
+class ContactForm(HoneypotFormMixin, StyledFormMixin, forms.ModelForm):
     class Meta:
         model = ContactMessage
         fields = ["name", "email", "subject", "message"]

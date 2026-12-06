@@ -1,7 +1,7 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load i18n %}
 {% block title %}
-  {% translate 'Contact Us' %} | Laura Melissa Ceramics
+  {% translate "Contact Us" %} | Laura Melissa Ceramics
 {% endblock %}
 {% block content %}
   <section class="contact-section-wrapper">
@@ -17,13 +17,17 @@
         <form method="post" action="{% url 'contact:contact_submit' %}">
           {% csrf_token %} {{ form.non_field_errors }}
           {% for field in form %}
-            <div class="contact-form-row">
-              <label>{{ field.label }}</label>
-              <div class="contact-field-wrapper">{{ field }}</div>
-              {% if field.errors %}
-                <div class="error-text">{{ field.errors }}</div>
-              {% endif %}
-            </div>
+            {% if field.name == form.honeypot_field %}
+              <div class="hp-field" aria-hidden="true">{{ field }}</div>
+            {% else %}
+              <div class="contact-form-row">
+                <label>{{ field.label }}</label>
+                <div class="contact-field-wrapper">{{ field }}</div>
+                {% if field.errors %}
+                  <div class="error-text">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
           {% endfor %}
           <button type="submit" class="button-primary contact-submit-btn">
             {% translate "Send" %}

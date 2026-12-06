@@ -4,7 +4,7 @@ Demo online store for a handmade ceramics studio, built with Django. It is a por
 
 ## Stack
 
-- Python 3.13, Django 5.2, server-rendered Django templates (HTMX is planned for partial updates; no SPA framework)
+- Python 3.13, Django 6.1, server-rendered Django templates (HTMX is planned for partial updates; no SPA framework)
 - PostgreSQL in production via `DATABASE_URL`, SQLite locally
 - Stripe Checkout + webhooks, Cloudinary for media, WhiteNoise for static files
 - Translations: English, French, Spanish (`locale/`)
@@ -22,6 +22,7 @@ uv run pytest tests/smoke                 # smoke tests (needs Playwright browse
 uv run ruff format && uv run ruff check   # format + lint Python
 uv run djlint . --check                   # lint templates
 uv run manage.py makemessages -l fr -l es # after changing user-facing strings
+uv export --no-dev -o /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --disable-pip  # dependency audit
 ```
 
 Settings: `manage.py` uses `main.settings.development`; `wsgi.py` uses `main.settings.production`.

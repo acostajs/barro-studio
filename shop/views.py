@@ -1,3 +1,6 @@
+import secrets
+
+from django.conf import settings
 from django.shortcuts import get_object_or_404, render
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
@@ -37,7 +40,7 @@ def home(request):
 
 @require_GET
 def api_products(request):
-    """API endpoint to get list of products. Requires Bearer Token Auth."""
+    """Return the product list as JSON. Requires the PRODUCTS_API_TOKEN bearer token."""
     auth_header = request.headers.get("Authorization")
     if not auth_header:
         return JsonResponse(
@@ -52,8 +55,8 @@ def api_products(request):
             status=401,
         )
 
-    token = parts[1]
-    if token != "secret-api-token-123":
+    expected = settings.PRODUCTS_API_TOKEN
+    if not expected or not secrets.compare_digest(parts[1].encode(), expected.encode()):
         return JsonResponse({"detail": "Invalid token."}, status=403)
 
     products = Product.objects.all().order_by("id")

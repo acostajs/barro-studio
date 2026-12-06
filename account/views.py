@@ -13,6 +13,7 @@ from django.contrib.auth import (
 )
 from django.utils.translation import gettext_lazy as _
 from django.http import HttpRequest, HttpResponse
+from main.security import is_rate_limited, rate_limited_response
 
 
 def registration(request):
@@ -27,6 +28,10 @@ def registration(request):
 @require_POST
 def registration_submit(request):
     """Handles the registration submit, it register user to an Account."""
+    if is_rate_limited(request, "registration", limit=5, period=60):
+        return rate_limited_response(
+            request, "account/registration.html", RegistrationForm()
+        )
 
     form = RegistrationForm(request.POST)
     if form.is_valid():
@@ -53,6 +58,9 @@ def login(request):
 @require_POST
 def login_submit(request):
     """Process the login form submission with authentication."""
+    if is_rate_limited(request, "login", limit=5, period=60):
+        return rate_limited_response(request, "account/login.html", LoginForm())
+
     form = LoginForm(request.POST)
 
     if form.is_valid():

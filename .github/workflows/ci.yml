@@ -113,8 +113,6 @@ jobs:
           CLOUDINARY_SECRET_KEY: ci
 
       - name: Audit production dependencies (pip-audit)
-        # Reports only until the dependency upgrades in PR 3 land; then this becomes blocking.
-        continue-on-error: true
         run: |
           uv export --no-dev --quiet -o prod-requirements.txt
           uvx pip-audit -r prod-requirements.txt --disable-pip

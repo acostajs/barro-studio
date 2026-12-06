@@ -1,7 +1,7 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load i18n %}
 {% block title %}
-  {% translate 'Register' %} | Laura Melissa Ceramics
+  {% translate "Register" %} | Laura Melissa Ceramics
 {% endblock %}
 {% block content %}
   <section class="auth-form-section">
@@ -17,13 +17,17 @@
         <form method="post" action="{% url 'account:registration_submit' %}">
           {% csrf_token %} {{ form.non_field_errors }}
           {% for field in form %}
-            <div class="form-group">
-              {{ field.label_tag }}
-              <div>{{ field }}</div>
-              {% if field.errors %}
-                <div class="error-text">{{ field.errors }}</div>
-              {% endif %}
-            </div>
+            {% if field.name == form.honeypot_field %}
+              <div class="hp-field" aria-hidden="true">{{ field }}</div>
+            {% else %}
+              <div class="form-group">
+                {{ field.label_tag }}
+                <div>{{ field }}</div>
+                {% if field.errors %}
+                  <div class="error-text">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
           {% endfor %}
           <button type="submit" class="button-primary auth-submit-btn">{% translate "Register" %}</button>
         </form>

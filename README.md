@@ -34,7 +34,7 @@ Every feature ships with tests: unit, integration, API, end-to-end with Playwrig
 
 ### Backend
 
-* Django 5.2
+* Django 6.1
 * Python 3.13+
 
 ### Frontend
@@ -130,15 +130,25 @@ uv sync
 
 ## Environment Variables
 
-Create a `.env` file in the project root.
+Copy `.env.example` to `.env` and fill in your values. The main ones:
 
 ```env
 DJANGO_SECRET_KEY=your-secret-key
 DJANGO_DEBUG=True
 
-STRIPE_PUBLIC_KEY=pk_test_...
+STRIPE_PUBLISHABLE_KEY=pk_test_...
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
+
+# Bearer token for /shop/api/products/ (empty disables the API)
+PRODUCTS_API_TOKEN=a-long-random-token
+
+# Login, registration and contact are rate limited per IP.
+# RATELIMIT_TRUST_PROXY reads the client IP from X-Forwarded-For
+# (default: False locally, True in production settings).
+RATELIMIT_ENABLED=True
+RATELIMIT_TRUST_PROXY=False
+RATELIMIT_PROXY_COUNT=1
 ```
 
 ---
@@ -190,7 +200,7 @@ uv run task coverage-report
 
 # Performance Testing
 
-Run performance tests with Locust:
+Run performance tests with Locust. Start the server with `RATELIMIT_ENABLED=False` first, so the load test isn't blocked by the login and contact rate limits.
 
 ```bash
 uv run task perf
@@ -233,6 +243,6 @@ GitHub Actions runs on every pull request and on pushes to `main`, in three jobs
 
 * **Lint**: Ruff format and lint, djLint
 * **Tests**: missing-migration check, unit, integration, API and Playwright e2e tests with coverage, then smoke tests
-* **Security**: gitleaks over the full git history, bandit (medium and high severity), `manage.py check --deploy` and pip-audit on production dependencies
+* **Security**: gitleaks over the full git history, bandit (medium and high severity), `manage.py check --deploy` and pip-audit on production dependencies (any known vulnerability fails the build)
 
 Dependabot opens weekly grouped updates for Python packages and GitHub Actions.

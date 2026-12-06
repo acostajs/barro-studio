@@ -1,5 +1,6 @@
 import pytest
 import requests
+from pytest_django import Settings
 from pytest_django.live_server_helper import LiveServer
 from shop.models import Product
 
@@ -37,10 +38,13 @@ def test_api_products_auth_invalid_token(live_server: LiveServer) -> None:
 
 
 @pytest.mark.django_db
-def test_api_products_success(live_server: LiveServer, test_product: Product) -> None:
+def test_api_products_success(
+    live_server: LiveServer, test_product: Product, settings: Settings
+) -> None:
     """Test that requesting with correct credentials returns 200 and product list."""
+    settings.PRODUCTS_API_TOKEN = "test-api-token"
     url = f"{live_server.url}/en/shop/api/products/"
-    headers = {"Authorization": "Bearer secret-api-token-123"}
+    headers = {"Authorization": "Bearer test-api-token"}
     response = requests.get(url, headers=headers)
     assert response.status_code == 200
 

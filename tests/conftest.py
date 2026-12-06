@@ -2,6 +2,7 @@ import os
 import pytest
 from typing import Callable, Coroutine, AsyncGenerator, Generator
 import asyncio
+from django.core.cache import cache
 from django.test import Client
 from pytest_django.live_server_helper import LiveServer
 from django.contrib.auth import get_user_model
@@ -57,6 +58,12 @@ async def async_page(request: pytest.FixtureRequest) -> AsyncGenerator[Page, Non
         yield page
         await context.close()
         await browser.close()
+
+
+@pytest.fixture(autouse=True)
+def clear_cache() -> None:
+    """Start every test with an empty cache, so rate-limit counters don't leak between tests."""
+    cache.clear()
 
 
 @pytest.fixture(autouse=True)

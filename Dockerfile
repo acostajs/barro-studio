@@ -2,34 +2,28 @@ FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/app/.venv/bin:$PATH" \
     PORT=7860
 
 WORKDIR /app
 
-# Install system dependencies (e.g. gettext for translating messages)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gettext \
-    build-essential \
+# gettext compiles translation messages at startup
+RUN apt-get update && apt-get install -y --no-install-recommends gettext \
     && rm -rf /var/lib/apt/lists/*
 
-# Install uv globally
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /bin/
 
-# Copy dependencies and install them system-wide
-COPY requirements.txt ./
-RUN uv pip install --system -r requirements.txt
+# Install production dependencies only, exactly as pinned in uv.lock
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
-# Create a non-root user with UID 1000
 RUN useradd -m -u 1000 appuser
-
-# Copy project files and set ownership
 COPY --chown=appuser:appuser . .
-
-# Switch to the non-root user
 USER appuser
 
-# Expose port 7860
 EXPOSE 7860
 
-# Execute startup script
 CMD ["./start.sh"]

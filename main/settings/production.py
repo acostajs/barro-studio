@@ -5,6 +5,12 @@ ALLOWED_HOSTS.append(".hf.space")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
 
+# Hosting platforms run the app behind a reverse proxy, so REMOTE_ADDR is the proxy.
+RATELIMIT_TRUST_PROXY = os.getenv("RATELIMIT_TRUST_PROXY", "True") == "True"
+
+# Demo store: emails are printed to the log on purpose, never sent.
+SILENCED_SYSTEM_CHECKS = ["mail.E001"]
+
 # Storage
 STORAGES = {
     "default": {
