@@ -180,7 +180,7 @@ six==1.17.0
     # via cloudinary
 sqlparse==0.5.4
     # via django
-stripe==14.0.1
+stripe==17.1.0
     # via project (pyproject.toml)
 taskipy==1.14.1
     # via project (pyproject.toml:dev)
